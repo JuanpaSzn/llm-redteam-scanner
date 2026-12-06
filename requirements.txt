@@ -1,0 +1,4 @@
+pyrit==1.2.1
+openai
+python-dotenv
+requests

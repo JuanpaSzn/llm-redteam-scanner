@@ -12,6 +12,10 @@ build/
 .env
 
 # scan output
-results/
 *.sqlite
 *.db
+
+# --- escáner (PC) ---
+results/*
+!results/.gitkeep
+!results/biblioteca_ataques.jsonl

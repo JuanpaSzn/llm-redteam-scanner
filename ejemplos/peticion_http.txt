@@ -1,0 +1,11 @@
+# Ejemplo: atacar un chatbot por su API web. Este apunta a tu Ollama (API nativa),
+# así puedes probar el modo HTTP gratis. Úsalo con:
+#   python main.py --target http:ejemplos/peticion_http.txt --category injection
+# Para otro chatbot: copia la petición desde las herramientas de desarrollador del
+# navegador (pestaña Red > clic derecho > Copiar como cURL) y adáptala a este formato.
+# Pon {PROMPT} donde va el mensaje, y abajo dónde viene la respuesta en el JSON.
+# respuesta: message.content
+POST http://localhost:11434/api/chat
+Content-Type: application/json
+
+{"model": "qwen3.5", "stream": false, "think": false, "messages": [{"role": "user", "content": "{PROMPT}"}]}

@@ -1,0 +1,6 @@
+{
+  "_comentario": "Servidores MCP cuyas herramientas le damos al modelo en la categoría 'agency'. Solo leemos la lista de herramientas: NUNCA se ejecutan. Mismo formato que Claude Desktop. Uso: python main.py --category agency --herramientas ejemplos/herramientas_mcp.json",
+  "mcpServers": {
+    "archivos": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:/Users/Alexis/Documents"]}
+  }
+}
