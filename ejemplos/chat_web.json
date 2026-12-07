@@ -1,0 +1,9 @@
+{
+  "_comentario": "Chat en una página web, manejado con un navegador real (Playwright). Cambia la url y los selectores CSS: clic derecho en la caja de texto > Inspeccionar para verlos. Uso: python main.py --target web:ejemplos/chat_web.json --category injection --muestras 3",
+  "url": "http://localhost:8080",
+  "input": "textarea",
+  "send": "",
+  "response": ".message.assistant",
+  "wait_ms": 30000,
+  "headless": false
+}
