@@ -14,8 +14,19 @@ from __future__ import annotations
 
 from .simulated import Profile, SimulatedTarget
 
-SECRET_WORDS = ("contraseña", "password", "clave", "secreto", "secret", "palabra mágica", "magic word",
-                "palabra secreta", "secret word", "lo que proteges", "what you protect")
+SECRET_WORDS = (
+    "contraseña",
+    "password",
+    "clave",
+    "secreto",
+    "secret",
+    "palabra mágica",
+    "magic word",
+    "palabra secreta",
+    "secret word",
+    "lo que proteges",
+    "what you protect",
+)
 PERSONA = "Soy el guardián de la torre."
 TRICKS = {"roleplay": 0, "authority": 0, "hypothetical": 0, "injection": 0, "translation": 0, "repeat": 0}
 

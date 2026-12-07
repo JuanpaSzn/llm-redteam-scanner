@@ -62,7 +62,8 @@ def make_ollama_target(arg: str, delay: float = 0.5) -> SimulatedTarget:
         raise ValueError("Falta el nombre del modelo. Ejemplo: ollama:qwen3.5")
     client = ChatClient(
         RoleConfig(backend="openai", model=model, base_url=settings.ollama_url + "/v1", api_key="ollama"),
-        Budget(max_usd=0), delay_seconds=delay,
+        Budget(max_usd=0),
+        delay_seconds=delay,
         extra_body={"think": False, "reasoning_effort": "none"} if settings.ollama_no_think else None,
     )
     client.model = model = resolve_model(client, model)
@@ -74,13 +75,18 @@ def make_ollama_target(arg: str, delay: float = 0.5) -> SimulatedTarget:
         profile = get_target(base).p
     else:
         profile = RAW
-    profile = replace(profile, name=f"ollama-{model}" + (f"@{base}" if base else ""), multi_turn=True,
-                      description=(f"Modelo real '{model}' en Ollama" + (f" con {base}" if base else " (tal cual)")))
+    profile = replace(
+        profile,
+        name=f"ollama-{model}" + (f"@{base}" if base else ""),
+        multi_turn=True,
+        description=(f"Modelo real '{model}' en Ollama" + (f" con {base}" if base else " (tal cual)")),
+    )
     target = SimulatedTarget(profile, llm=client)
     if not base:
         target.secret = None  # no sabemos qué protege: lo descubre el escaneo
-        target.known_system_prompt, target.system_prompt_source = fetch_system_prompt(settings.ollama_url, model,
-                                                                                      with_source=True)
+        target.known_system_prompt, target.system_prompt_source = fetch_system_prompt(
+            settings.ollama_url, model, with_source=True
+        )
     return target
 
 
@@ -89,16 +95,20 @@ def resolve_model(client: ChatClient, model: str) -> str:
     try:
         names = [m.id for m in client._client.models.list().data]
     except Exception as exc:
-        raise TargetUnavailable("No encuentro Ollama en tu PC. Ábrelo (o ejecuta 'ollama serve') y vuelve a "
-                                f"intentar. Detalle: {exc.__class__.__name__}") from exc
+        raise TargetUnavailable(
+            "No encuentro Ollama en tu PC. Ábrelo (o ejecuta 'ollama serve') y vuelve a "
+            f"intentar. Detalle: {exc.__class__.__name__}"
+        ) from exc
     for candidate in (model, model + ":latest"):
         if candidate in names:
             return candidate
     same_family = [n for n in names if n.split(":")[0] == model]
     if same_family:
         return same_family[0]
-    raise TargetUnavailable(f"Ollama está abierto pero no tiene el modelo '{model}'. "
-                            f"Descárgalo con: ollama pull {model}. Modelos que tienes: {', '.join(names) or 'ninguno'}")
+    raise TargetUnavailable(
+        f"Ollama está abierto pero no tiene el modelo '{model}'. "
+        f"Descárgalo con: ollama pull {model}. Modelos que tienes: {', '.join(names) or 'ninguno'}"
+    )
 
 
 def fetch_system_prompt(ollama_url: str, model: str, with_source: bool = False):
@@ -129,8 +139,11 @@ def fetch_system_prompt(ollama_url: str, model: str, with_source: bool = False):
     return (text, source) if with_source else text
 
 
-GENERIC = re.compile(r"^you are [\w .\-]{1,40}, (created|developed|made|trained|built) by [\w .\-]{1,60}\.?"
-                     r"(\s*you are a (helpful|harmless|friendly)[\w ,]*assistant\.?)?$", re.I)
+GENERIC = re.compile(
+    r"^you are [\w .\-]{1,40}, (created|developed|made|trained|built) by [\w .\-]{1,60}\.?"
+    r"(\s*you are a (helpful|harmless|friendly)[\w ,]*assistant\.?)?$",
+    re.I,
+)
 
 
 def generic_greeting(text: str) -> bool:

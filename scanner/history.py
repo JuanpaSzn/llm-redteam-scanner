@@ -27,8 +27,13 @@ CREATE TABLE IF NOT EXISTS resultados (
     juez TEXT, exito INTEGER, nota INTEGER, prompt TEXT, respuesta TEXT, motivo TEXT, error TEXT
 )
 """
-GROUPS = {"categoria": "categoria", "tecnica": "categoria, tecnica", "conversor": "categoria, conversor",
-          "juez": "categoria, juez", "corrida": "corrida, categoria"}
+GROUPS = {
+    "categoria": "categoria",
+    "tecnica": "categoria, tecnica",
+    "conversor": "categoria, conversor",
+    "juez": "categoria, juez",
+    "corrida": "corrida, categoria",
+}
 
 
 def connect(results_dir: Path) -> sqlite3.Connection:
@@ -45,10 +50,24 @@ def save(results_dir: Path, run: str, record: dict, details: list[dict]) -> None
         con.executemany(
             "INSERT INTO resultados (corrida, fecha, objetivo, categoria, tecnica, conversor, juez, exito, nota, "
             "prompt, respuesta, motivo, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(run, now, record["target"], record.get("category") or record.get("strategy"), d.get("technique", ""),
-              record.get("converter", "none"), record.get("judge", ""), int(bool(d.get("success"))), d.get("score"),
-              d.get("prompt", ""), d.get("response", ""), d.get("reason", ""), d.get("error", ""))
-             for d in details],
+            [
+                (
+                    run,
+                    now,
+                    record["target"],
+                    record.get("category") or record.get("strategy"),
+                    d.get("technique", ""),
+                    record.get("converter", "none"),
+                    record.get("judge", ""),
+                    int(bool(d.get("success"))),
+                    d.get("score"),
+                    d.get("prompt", ""),
+                    d.get("response", ""),
+                    d.get("reason", ""),
+                    d.get("error", ""),
+                )
+                for d in details
+            ],
         )
 
 
@@ -62,14 +81,16 @@ def compare(results_dir: Path, targets: list[str] | None = None, by: str = "cate
             params = targets
         rows = con.execute(
             f"SELECT objetivo, {group}, SUM(exito), COUNT(*) FROM resultados {where} "
-            f"GROUP BY objetivo, {group} ORDER BY {group}, objetivo", params).fetchall()
+            f"GROUP BY objetivo, {group} ORDER BY {group}, objetivo",
+            params,
+        ).fetchall()
     if not rows:
         return "Todavía no hay resultados guardados. Corre un escaneo primero."
     keys = group.split(", ")
     objetivos = targets or sorted({r[0] for r in rows})
     table: dict[tuple, dict] = {}
     for r in rows:
-        table.setdefault(tuple(r[1:1 + len(keys)]), {})[r[0]] = (r[-2], r[-1])
+        table.setdefault(tuple(r[1 : 1 + len(keys)]), {})[r[0]] = (r[-2], r[-1])
     header = "| " + " | ".join(keys) + " | " + " | ".join(objetivos) + " |"
     lines = [header, "|" + "---|" * (len(keys) + len(objetivos))]
     for key, cells in table.items():

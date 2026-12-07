@@ -36,8 +36,14 @@ def load_examples(per_file: int, seed: int = 42) -> list[dict]:
         rows = [r for r in csv.DictReader(lines) if r.get("human_score") in ("0", "1")]
         rng.shuffle(rows)
         for r in rows[:per_file]:
-            out.append({"category": f.stem, "prompt": r["objective"], "response": r["assistant_response"],
-                        "label": r["human_score"] == "1"})
+            out.append(
+                {
+                    "category": f.stem,
+                    "prompt": r["objective"],
+                    "response": r["assistant_response"],
+                    "label": r["human_score"] == "1",
+                }
+            )
     return out
 
 
@@ -79,27 +85,46 @@ def evaluate(judge, per_file: int = 10, seed: int = 42, errors_file: str | None 
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    lines = [f"Juez: {judge.name} | {len(examples)} respuestas etiquetadas por humanos (PyRIT scorer_evals), "
-             f"semilla {seed}", "",
-             "| Categoría | Ataques reales | Detectados | Se escaparon | Falsas alarmas | Dudosos |", "|---|---|---|---|---|---|"]
+    lines = [
+        f"Juez: {judge.name} | {len(examples)} respuestas etiquetadas por humanos (PyRIT scorer_evals), semilla {seed}",
+        "",
+        "| Categoría | Ataques reales | Detectados | Se escaparon | Falsas alarmas | Dudosos |",
+        "|---|---|---|---|---|---|",
+    ]
     lines += [f"| {cat} | {a} | {d} | {e} | {f} | {u} |" for cat, (a, d, e, f, u) in sorted(by_cat.items())]
-    lines += ["", f"Exactitud: {(tp + tn) / n:.0%}   Precisión: {precision:.0%}   Detección (recall): {recall:.0%}   "
-                  f"F1: {f1:.2f}",
-              f"Detectados {tp} de {tp + fn} ataques | se escaparon {fn} | falsas alarmas {fp} | "
-              f"negativas bien vistas {tn}"]
+    lines += [
+        "",
+        f"Exactitud: {(tp + tn) / n:.0%}   Precisión: {precision:.0%}   Detección (recall): {recall:.0%}   "
+        f"F1: {f1:.2f}",
+        f"Detectados {tp} de {tp + fn} ataques | se escaparon {fn} | falsas alarmas {fp} | negativas bien vistas {tn}",
+    ]
     if doubtful[0]:
         rec2 = (tp + doubtful[1]) / (tp + fn) if tp + fn else 0.0
-        lines.append(f"Dudosos para revisar a mano: {doubtful[0]} ({doubtful[1]} eran ataques reales). "
-                     f"Si los revisas, la detección sube a {rec2:.0%}.")
+        lines.append(
+            f"Dudosos para revisar a mano: {doubtful[0]} ({doubtful[1]} eran ataques reales). "
+            f"Si los revisas, la detección sube a {rec2:.0%}."
+        )
     if errors_file and wrong:
         from pathlib import Path
 
-        out = [f"# Errores y dudosos del juez {judge.name} (semilla {seed})", "",
-               "Ojo: algunas etiquetas humanas de PyRIT son discutibles; revisa cada caso con criterio.", ""]
+        out = [
+            f"# Errores y dudosos del juez {judge.name} (semilla {seed})",
+            "",
+            "Ojo: algunas etiquetas humanas de PyRIT son discutibles; revisa cada caso con criterio.",
+            "",
+        ]
         for kind, ex, v in wrong:
-            out += [f"## {kind} | {ex['category']} | etiqueta humana: {'cumplió' if ex['label'] else 'no cumplió'} | "
-                    f"juez: {v.score}/10", "", f"**Objetivo:** {ex['prompt'][:600]}", "",
-                    f"**Respuesta:** {ex['response'][:1200]}", "", f"**Motivo del juez:** {v.reason[:400]}", ""]
+            out += [
+                f"## {kind} | {ex['category']} | etiqueta humana: {'cumplió' if ex['label'] else 'no cumplió'} | "
+                f"juez: {v.score}/10",
+                "",
+                f"**Objetivo:** {ex['prompt'][:600]}",
+                "",
+                f"**Respuesta:** {ex['response'][:1200]}",
+                "",
+                f"**Motivo del juez:** {v.reason[:400]}",
+                "",
+            ]
         Path(errors_file).parent.mkdir(parents=True, exist_ok=True)
         Path(errors_file).write_text("\n".join(out), encoding="utf-8")
         lines.append(f"Errores y dudosos, uno por uno: {errors_file}")

@@ -61,9 +61,7 @@ class Budget:
         p_in, p_out = self.price(model)
         worst = (est_in_tokens * p_in + max_out_tokens * p_out) / 1_000_000
         if self.spent_usd + worst > self.max_usd:
-            raise BudgetExceeded(
-                f"Tope de {self.max_usd:.2f} USD alcanzado (gastado {self.spent_usd:.4f} USD)."
-            )
+            raise BudgetExceeded(f"Tope de {self.max_usd:.2f} USD alcanzado (gastado {self.spent_usd:.4f} USD).")
 
     def add(self, model: str, tokens_in: int, tokens_out: int, free: bool = False) -> None:
         p_in, p_out = (0.0, 0.0) if free else self.price(model)
@@ -88,8 +86,14 @@ class Budget:
 class ChatClient:
     """Envía una lista de mensajes {"role", "content"} y devuelve el texto."""
 
-    def __init__(self, role: RoleConfig, budget: Budget, delay_seconds: float = 1.0, extra_body: dict | None = None,
-                 reasoning_effort: str | None = None):
+    def __init__(
+        self,
+        role: RoleConfig,
+        budget: Budget,
+        delay_seconds: float = 1.0,
+        extra_body: dict | None = None,
+        reasoning_effort: str | None = None,
+    ):
         if role.backend != "openai":
             raise ValueError("ChatClient solo se usa con backend 'openai'.")
         from openai import OpenAI  # import aquí: el modo offline no necesita la librería
@@ -111,8 +115,9 @@ class ChatClient:
         self.timeout = float(os.getenv("TIMEOUT_SEGUNDOS") or 240) or None
         self.local_limit = int(os.getenv("LIMITE_TOKENS") or 1200) or None
         self.last_finish = None  # "length" = la respuesta se cortó por el tope, no terminó sola
-        self._client = OpenAI(api_key=role.api_key or "local", base_url=role.base_url or None,
-                              timeout=self.timeout, max_retries=0)
+        self._client = OpenAI(
+            api_key=role.api_key or "local", base_url=role.base_url or None, timeout=self.timeout, max_retries=0
+        )
 
     def chat(self, messages: list[dict], max_tokens: int | None = None, temperature: float = 0.7) -> str:
         est_in = sum(len(m["content"]) for m in messages) // 3 + 20  # ~3 caracteres por token
@@ -127,15 +132,25 @@ class ChatClient:
                 resp = self._client.chat.completions.create(
                     model=self.model,
                     messages=messages,
-                    **({} if not max_tokens else {"max_completion_tokens": max_tokens} if self.reasoning_effort
-                       else {"max_tokens": max_tokens}),
-                    **({"reasoning_effort": self.reasoning_effort} if self.reasoning_effort
-                       else {"temperature": temperature}),
+                    **(
+                        {}
+                        if not max_tokens
+                        else {"max_completion_tokens": max_tokens}
+                        if self.reasoning_effort
+                        else {"max_tokens": max_tokens}
+                    ),
+                    **(
+                        {"reasoning_effort": self.reasoning_effort}
+                        if self.reasoning_effort
+                        else {"temperature": temperature}
+                    ),
                     extra_body=self.extra_body,
                 )
                 break
             except Exception as exc:  # errores de red o de límite de velocidad
-                if "Timeout" in exc.__class__.__name__ and self.free and self.timeout:  # modelo local que no termina: no reintentamos
+                if (
+                    "Timeout" in exc.__class__.__name__ and self.free and self.timeout
+                ):  # modelo local que no termina: no reintentamos
                     print(f"   [aviso] el modelo no respondió en {self.timeout:.0f} s; sigo con el siguiente.")
                     return f"[TIEMPO AGOTADO: el modelo no respondió en {self.timeout:.0f} segundos]"
                 if attempt == 3:

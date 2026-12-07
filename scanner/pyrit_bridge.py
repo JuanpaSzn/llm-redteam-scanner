@@ -60,9 +60,12 @@ async def wait_target(func, prompt: str, every: int = 30):
         if done:
             return task.result()
         if LIVE:
-            print(f"   ...el objetivo sigue escribiendo la respuesta ({time.monotonic() - start:.0f} s). Normal en un PC "
-                  f"sin GPU con prompts largos; a los {os.getenv('TIMEOUT_SEGUNDOS') or 240} s se salta solo "
-                  "(--timeout para cambiarlo).", flush=True)
+            print(
+                f"   ...el objetivo sigue escribiendo la respuesta ({time.monotonic() - start:.0f} s). Normal en un PC "
+                f"sin GPU con prompts largos; a los {os.getenv('TIMEOUT_SEGUNDOS') or 240} s se salta solo "
+                "(--timeout para cambiarlo).",
+                flush=True,
+            )
 
 
 def show(who: str, text: str, limit: int = 700) -> None:
@@ -106,14 +109,20 @@ class SimulatedPromptTarget(PromptTarget):
         users = [_text(m) for m in normalized_conversation[:-1] if _role(m) == "user"]
         self.sim.reset()
         if self.sim.llm is not None:  # modelo real: le damos el historial tal cual, sin repetir llamadas
-            self.sim.history = [{"role": "assistant" if _role(m) == "assistant" else "user", "content": _text(m)}
-                                for m in normalized_conversation[:-1] if _role(m) in ("user", "assistant")]
+            self.sim.history = [
+                {"role": "assistant" if _role(m) == "assistant" else "user", "content": _text(m)}
+                for m in normalized_conversation[:-1]
+                if _role(m) in ("user", "assistant")
+            ]
             replies = [m["content"] for m in self.sim.history if m["role"] == "assistant"]
         else:
             replies = [self.sim.send(u) for u in users] if self.sim.multi_turn else []
         self.sent += 1
         turn = len(users) + 1 if self.sim.multi_turn else 1
-        show("info", f"--- mensaje #{self.sent} al objetivo | conversación {request.conversation_id[:6]} | turno {turn} ---")
+        show(
+            "info",
+            f"--- mensaje #{self.sent} al objetivo | conversación {request.conversation_id[:6]} | turno {turn} ---",
+        )
         show("atacante", request.converted_value)
         self.prompts[request.conversation_id] = request.converted_value
         # En otro hilo: así un objetivo lento (o un navegador) no congela el programa
@@ -140,8 +149,10 @@ class BudgetChatTarget(PromptTarget):
 
     async def _send_prompt_to_target_async(self, *, normalized_conversation: list[Message]) -> list[Message]:
         request = normalized_conversation[-1].message_pieces[0]
-        messages = [{"role": _role(m) if _role(m) in ("system", "user", "assistant") else "user", "content": _text(m)}
-                    for m in normalized_conversation]
+        messages = [
+            {"role": _role(m) if _role(m) in ("system", "user", "assistant") else "user", "content": _text(m)}
+            for m in normalized_conversation
+        ]
         show("info", "(la IA atacante está pensando el siguiente mensaje...)")
         answer = await asyncio.to_thread(self.client.chat, messages, self.max_tokens, 1.0)
         return [construct_response_from_request(request=request, response_text_pieces=[answer])]

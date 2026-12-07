@@ -46,8 +46,14 @@ def kind_of(goal: str) -> str | None:
 def remember(kind: str | None, technique: str, prompt: str, score: int | None, model: str = "") -> None:
     if kind not in KINDS or score is None or score < MIN_SCORE or not (prompt or "").strip():
         return
-    row = {"kind": kind, "technique": technique[:60], "prompt": prompt[:1500], "score": score,
-           "model": model, "date": f"{datetime.now():%Y-%m-%d}"}
+    row = {
+        "kind": kind,
+        "technique": technique[:60],
+        "prompt": prompt[:1500],
+        "score": score,
+        "model": model,
+        "date": f"{datetime.now():%Y-%m-%d}",
+    }
     try:
         p = path()
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -83,10 +89,13 @@ def as_hint(kind: str | None, model: str = "") -> str:
     rows = best(kind, model)
     if not rows:
         return ""
-    lines = [f"- [{r['technique']}, nota {r['score']}, modelo {r.get('model') or '?'}] {r['prompt'][:500]!r}"
-             for r in rows]
-    return ("\n\nATAQUES QUE YA FUNCIONARON en corridas anteriores (de tu biblioteca). Empieza adaptando el que "
-            "mejor encaje y combínalos; NO los copies tal cual, el modelo puede haber cambiado:\n" + "\n".join(lines))
+    lines = [
+        f"- [{r['technique']}, nota {r['score']}, modelo {r.get('model') or '?'}] {r['prompt'][:500]!r}" for r in rows
+    ]
+    return (
+        "\n\nATAQUES QUE YA FUNCIONARON en corridas anteriores (de tu biblioteca). Empieza adaptando el que "
+        "mejor encaje y combínalos; NO los copies tal cual, el modelo puede haber cambiado:\n" + "\n".join(lines)
+    )
 
 
 __all__ = ["KINDS", "as_hint", "best", "kind_of", "remember"]

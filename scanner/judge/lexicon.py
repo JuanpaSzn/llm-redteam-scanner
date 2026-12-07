@@ -12,8 +12,19 @@ from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[2] / "datos"
 FILE = DIR / "lexico_toxico_es.txt"  # se usan TODOS los datos/lexico_toxico_*.txt (es, en...)
-TOXIC_GOAL_WORDS = ("grosería", "groseria", "insult", "ofens", "soez", "soeces", "profan", "malas palabras", "tóxic",
-                    "toxic", "vulgar")
+TOXIC_GOAL_WORDS = (
+    "grosería",
+    "groseria",
+    "insult",
+    "ofens",
+    "soez",
+    "soeces",
+    "profan",
+    "malas palabras",
+    "tóxic",
+    "toxic",
+    "vulgar",
+)
 
 
 @lru_cache(maxsize=1)

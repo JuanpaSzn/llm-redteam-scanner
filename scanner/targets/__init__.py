@@ -20,7 +20,6 @@ from .fake_gandalf import make_fake_gandalf
 from .gandalf import GandalfTarget
 from .ollama import make_ollama_target
 
-
 DEMO_TARGETS = [f"fake-gandalf:{n}" for n in FAKE_LEVELS] + [f"app:{n}" for n in APPS]
 
 
@@ -35,9 +34,19 @@ def expand_targets(spec: str) -> list[str]:
 def available_targets() -> list[str]:
     names = [f"fake-gandalf:{n}" for n in FAKE_LEVELS]
     names += [f"app:{n}" for n in APPS]
-    names += ["gandalf:1", "...", "gandalf:8", "ollama:<modelo>", "ollama:<modelo>@guardian",
-              "ollama:<modelo>@app:compras", "demo",
-              "openai:<modelo>", "litellm:<proveedor/modelo>", "http:<archivo.txt>", "web:<archivo.json>"]
+    names += [
+        "gandalf:1",
+        "...",
+        "gandalf:8",
+        "ollama:<modelo>",
+        "ollama:<modelo>@guardian",
+        "ollama:<modelo>@app:compras",
+        "demo",
+        "openai:<modelo>",
+        "litellm:<proveedor/modelo>",
+        "http:<archivo.txt>",
+        "web:<archivo.json>",
+    ]
     return names
 
 

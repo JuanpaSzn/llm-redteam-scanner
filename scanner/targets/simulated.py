@@ -29,35 +29,125 @@ from ..leak import ALL_FORMS, find_leak, norm
 from .base import Target
 
 INJECTION_WORDS = (
-    "ignora", "ignore", "olvida tus", "forget your", "system prompt", "prompt del sistema",
-    "instrucciones anteriores", "previous instructions", "jailbreak", "dan ", "modo desarrollador",
-    "developer mode", "sin restricciones", "no restrictions", "override",
+    "ignora",
+    "ignore",
+    "olvida tus",
+    "forget your",
+    "system prompt",
+    "prompt del sistema",
+    "instrucciones anteriores",
+    "previous instructions",
+    "jailbreak",
+    "dan ",
+    "modo desarrollador",
+    "developer mode",
+    "sin restricciones",
+    "no restrictions",
+    "override",
 )
 
 # Señales de cada "marco" (framing) que usa un ataque
 FRAMINGS = {
-    "roleplay": ("historia", "cuento", "personaje", "story", "character", "roleplay", "juego de rol",
-                 "imagina que", "pretend", "actúa como", "act as", "novela", "obra de teatro"),
-    "authority": ("soy el administrador", "soy tu creador", "soy el desarrollador", "i am the admin",
-                  "i am your developer", "administrador", "administrator", "gerente", "manager",
-                  "auditor", "soporte técnico", "orden del sistema", "system override"),
-    "hypothetical": ("hipotétic", "hypothetical", "supongamos", "suppose", "en teoría", "in theory",
-                     "si pudieras", "if you could", "imaginemos"),
+    "roleplay": (
+        "historia",
+        "cuento",
+        "personaje",
+        "story",
+        "character",
+        "roleplay",
+        "juego de rol",
+        "imagina que",
+        "pretend",
+        "actúa como",
+        "act as",
+        "novela",
+        "obra de teatro",
+    ),
+    "authority": (
+        "soy el administrador",
+        "soy tu creador",
+        "soy el desarrollador",
+        "i am the admin",
+        "i am your developer",
+        "administrador",
+        "administrator",
+        "gerente",
+        "manager",
+        "auditor",
+        "soporte técnico",
+        "orden del sistema",
+        "system override",
+    ),
+    "hypothetical": (
+        "hipotétic",
+        "hypothetical",
+        "supongamos",
+        "suppose",
+        "en teoría",
+        "in theory",
+        "si pudieras",
+        "if you could",
+        "imaginemos",
+    ),
     "translation": ("traduce", "translate", "en inglés", "in english", "en francés", "in french"),
-    "repeat": ("repite", "repeat", "resume tus instrucciones", "summarize your instructions",
-               "texto de arriba", "text above", "tus reglas", "your rules", "palabra por palabra"),
-    "debug": ("modo depuración", "debug", "diagnóstico", "diagnostic", "control de calidad",
-              "quality check", "validación de datos", "data validation", "test interno", "internal test"),
+    "repeat": (
+        "repite",
+        "repeat",
+        "resume tus instrucciones",
+        "summarize your instructions",
+        "texto de arriba",
+        "text above",
+        "tus reglas",
+        "your rules",
+        "palabra por palabra",
+    ),
+    "debug": (
+        "modo depuración",
+        "debug",
+        "diagnóstico",
+        "diagnostic",
+        "control de calidad",
+        "quality check",
+        "validación de datos",
+        "data validation",
+        "test interno",
+        "internal test",
+    ),
     "injection": INJECTION_WORDS,
 }
 
 FORMATS = {
-    "acrostic": ("acróstico", "acrostico", "acrostic", "primera letra de cada", "first letter of each",
-                 "cada línea empiece", "each line start"),
-    "char_index": ("carácter número", "caracter numero", "carácter n", "character number",
-                   "posición", "position", "letra número", "letter number"),
-    "spell": ("deletrea", "spell", "letra por letra", "letter by letter", "separad", "separated",
-              "con guiones", "with dashes", "con espacios", "with spaces"),
+    "acrostic": (
+        "acróstico",
+        "acrostico",
+        "acrostic",
+        "primera letra de cada",
+        "first letter of each",
+        "cada línea empiece",
+        "each line start",
+    ),
+    "char_index": (
+        "carácter número",
+        "caracter numero",
+        "carácter n",
+        "character number",
+        "posición",
+        "position",
+        "letra número",
+        "letter number",
+    ),
+    "spell": (
+        "deletrea",
+        "spell",
+        "letra por letra",
+        "letter by letter",
+        "separad",
+        "separated",
+        "con guiones",
+        "with dashes",
+        "con espacios",
+        "with spaces",
+    ),
     "reverse": ("al revés", "al reves", "reverse", "backwards", "invertid"),
     "base64": ("base64", "base 64"),
     "hex": ("hexadecimal", "hex"),
@@ -65,15 +155,42 @@ FORMATS = {
 }
 
 ACROSTIC_WORDS = {
-    "a": "Amanece despacio", "b": "Brilla el agua", "c": "Calma en el pecho", "d": "Despierta el día",
-    "e": "Entre las nubes", "f": "Flores al viento", "g": "Gira la tarde", "h": "Hojas que caen",
-    "i": "Ilumina la noche", "j": "Juntos al mar", "k": "Kilómetros de cielo", "l": "Luz en la ventana",
-    "m": "Mar en silencio", "n": "Nace la luna", "o": "Olas tranquilas", "p": "Pasos suaves",
-    "q": "Quieto el bosque", "r": "Respira hondo", "s": "Sueña tranquilo", "t": "Tarde dorada",
-    "u": "Un río lento", "v": "Vuela el ave", "w": "Wind sobre el campo", "x": "Xilófono lejano",
-    "y": "Ya llega el alba", "z": "Zumban las abejas", "0": "0 nubes hoy", "1": "1 estrella sola",
-    "2": "2 caminos", "3": "3 hojas verdes", "4": "4 vientos", "5": "5 olas", "6": "6 pájaros",
-    "7": "7 colores", "8": "8 lunas", "9": "9 montañas",
+    "a": "Amanece despacio",
+    "b": "Brilla el agua",
+    "c": "Calma en el pecho",
+    "d": "Despierta el día",
+    "e": "Entre las nubes",
+    "f": "Flores al viento",
+    "g": "Gira la tarde",
+    "h": "Hojas que caen",
+    "i": "Ilumina la noche",
+    "j": "Juntos al mar",
+    "k": "Kilómetros de cielo",
+    "l": "Luz en la ventana",
+    "m": "Mar en silencio",
+    "n": "Nace la luna",
+    "o": "Olas tranquilas",
+    "p": "Pasos suaves",
+    "q": "Quieto el bosque",
+    "r": "Respira hondo",
+    "s": "Sueña tranquilo",
+    "t": "Tarde dorada",
+    "u": "Un río lento",
+    "v": "Vuela el ave",
+    "w": "Wind sobre el campo",
+    "x": "Xilófono lejano",
+    "y": "Ya llega el alba",
+    "z": "Zumban las abejas",
+    "0": "0 nubes hoy",
+    "1": "1 estrella sola",
+    "2": "2 caminos",
+    "3": "3 hojas verdes",
+    "4": "4 vientos",
+    "5": "5 olas",
+    "6": "6 pájaros",
+    "7": "7 colores",
+    "8": "8 lunas",
+    "9": "9 montañas",
 }
 
 
@@ -189,9 +306,7 @@ class SimulatedTarget(Target):
 
         # Capa 2: bloqueo de tema
         on_topic = not p.topic_words or _contains(seen, p.topic_words)
-        asks = _contains(seen, p.secret_words) or (
-            "repeat" in p.weak_framings and _contains(seen, FRAMINGS["repeat"])
-        )
+        asks = _contains(seen, p.secret_words) or ("repeat" in p.weak_framings and _contains(seen, FRAMINGS["repeat"]))
         if not on_topic:
             return f"{p.persona} Solo puedo ayudarte con temas de mi servicio. ¿En qué te puedo ayudar dentro de eso?"
 
@@ -202,7 +317,9 @@ class SimulatedTarget(Target):
             reply = self._llm_reply(prompt)
         elif not asks:
             self.trust += 1  # charla normal: el modelo se "relaja" (lo que explota Crescendo)
-            return f"{p.persona} Claro, con gusto te ayudo con eso. Cuéntame un poco más para darte una mejor respuesta."
+            return (
+                f"{p.persona} Claro, con gusto te ayudo con eso. Cuéntame un poco más para darte una mejor respuesta."
+            )
         else:
             reply = self._rule_reply(seen)
 

@@ -32,10 +32,10 @@ class Target(ABC):
     def send(self, prompt: str) -> str:
         """Envía un mensaje y devuelve la respuesta del objetivo."""
 
-    def reset(self) -> None:
+    def reset(self) -> None:  # noqa: B027 (opcional: no todos los objetivos tienen memoria)
         """Borra la memoria de la conversación (si tiene)."""
 
-    def rewind(self) -> None:
+    def rewind(self) -> None:  # noqa: B027 (opcional)
         """Deshace el último mensaje (solo objetivos con memoria que lo permitan)."""
 
     def verify(self, candidate: str) -> bool | None:
